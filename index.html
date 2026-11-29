@@ -535,7 +535,6 @@ html[data-theme="light"] body:not(.emergency) .obcard{box-shadow:0 1px 2px rgba(
 .big-start .bs-ic{width:clamp(80px,22vw,100px)!important;height:clamp(80px,22vw,100px)!important;border-radius:22px!important}
 .big-start .bs-ic svg.i{width:62%!important;height:62%!important}
 .big-start small{font-size:clamp(16px,4.4vw,19px)!important;margin-top:6px!important}
-#sumChips{margin-top:6px}#sumChips .chip{min-width:0}
 </style>
 </head>
 <body>
@@ -618,13 +617,8 @@ html[data-theme="light"] body:not(.emergency) .obcard{box-shadow:0 1px 2px rgba(
     </div>
     <div class="card" style="--acc:#ffb37a">
       <h2>Share with the doctor</h2>
-      <label style="margin-top:0">Report period</label>
-      <div class="chips" id="sumChips" role="radiogroup" aria-label="Report period">
-        <button type="button" class="chip" data-d="7">1 week</button><button type="button" class="chip" data-d="14">2 weeks</button><button type="button" class="chip" data-d="21">3 weeks</button>
-        <button type="button" class="chip" data-d="30">1 month</button><button type="button" class="chip" data-d="61">2 months</button><button type="button" class="chip" data-d="90">3 months</button>
-        <button type="button" class="chip" data-d="182">6 months</button><button type="button" class="chip" data-d="365">1 year</button><button type="button" class="chip" data-d="0">Everything</button>
-      </div>
-      <select id="sumDays" class="hidden" aria-hidden="true"><option value="7">Last week</option><option value="14">Last 2 weeks</option><option value="21">Last 3 weeks</option><option value="30">Last month</option><option value="61">Last 2 months</option><option value="90" selected>Last 3 months</option><option value="182">Last 6 months</option><option value="365">Last year</option><option value="0">Everything</option></select>
+      <label for="sumDays" style="margin-top:0">Report period</label>
+      <select id="sumDays" aria-label="Report period"><option value="7">Last week</option><option value="14">Last 2 weeks</option><option value="21">Last 3 weeks</option><option value="30">Last month</option><option value="61">Last 2 months</option><option value="90" selected>Last 3 months</option><option value="182">Last 6 months</option><option value="365">Last year</option><option value="0">Everything</option></select>
       <div class="row" style="margin-top:12px">
         <button class="primary" id="sendPdf"><span class="em">📄</span> Send PDF report</button>
         <button id="dlPdf"><span class="em">⬇️</span> Download PDF</button>
@@ -1061,7 +1055,7 @@ document.querySelectorAll(".tile[data-go]").forEach(t=>t.onclick=()=>{
   const g=t.dataset.go;
   if(g==="history"){ goView("history"); setTimeout(()=>$("#history").closest(".card").scrollIntoView({behavior:"smooth"}),50); }
   else if(g==="patterns"){ goView("history"); setTimeout(()=>$("#todChart").closest(".card").scrollIntoView({behavior:"smooth"}),50); }
-  else if(g==="doctor"){ goView("history"); setTimeout(()=>$("#sumChips").closest(".card").scrollIntoView({behavior:"smooth"}),50); }
+  else if(g==="doctor"){ goView("history"); setTimeout(()=>$("#sumDays").closest(".card").scrollIntoView({behavior:"smooth"}),50); }
   else if(g==="passport"){ $("#passView").click(); }
   else if(g==="careplan"){ goView("settings"); setTimeout(()=>$("#stepsList").scrollIntoView({behavior:"smooth",block:"center"}),50); }
   else if(g==="logpast"){ $("#addPastBtn").click(); }
@@ -1965,9 +1959,8 @@ document.querySelectorAll("a.mail").forEach(a=>a.addEventListener("click",()=>{
 $("#sumDays").addEventListener("change",refreshMailLinks);
 { const sel=$("#sumDays"), saved=ls.get("st_sumdays_v1",null);
   if(saved!==null && [...sel.options].some(o=>o.value===String(saved))) sel.value=String(saved);
-  const paint=()=>document.querySelectorAll("#sumChips .chip").forEach(c=>{ const on=c.dataset.d===sel.value; c.classList.toggle("on",on); c.setAttribute("aria-checked",on); });
-  document.querySelectorAll("#sumChips .chip").forEach(c=>c.onclick=()=>{ sel.value=c.dataset.d; ls.set("st_sumdays_v1",+c.dataset.d); paint(); sel.dispatchEvent(new Event("change")); });
-  paint(); refreshMailLinks(); }
+  sel.addEventListener("change",()=>ls.set("st_sumdays_v1",+sel.value));
+  refreshMailLinks(); }
 const canSharePdf=(()=>{ try{ return !!(navigator.canShare && navigator.canShare({files:[new File(["x"],"t.pdf",{type:"application/pdf"})]})); }catch{ return false; } })();
 async function downloadPdf(){ if(await saveFile(pdfName(), buildPdf(), "application/pdf")) toast("PDF saved to Downloads"); else toast("Couldn't save the PDF here"); }
 $("#dlPdf").onclick=downloadPdf;
@@ -2780,7 +2773,7 @@ function openAppt(a, note){
 $("#apptAdd").onclick = () => openAppt(null);
 
 // ---------- feedback ----------
-const APP_VERSION="2026.11.29-57";
+const APP_VERSION="2026.11.29-58";
 const FEEDBACK_TO="jamie1056@gmail.com";
 function feedbackHref(){
   const ua=navigator.userAgent, am=ua.match(/(Android [\d.]+);\s*([^;)]+)\)/), phone=am?`${am[1]}${am[2]&&am[2]!=="K"?" – "+am[2]:""}`:(/iPhone|iPad/.test(ua)?(ua.match(/OS [\d_]+/)||["iPhone"])[0].replace(/_/g,".")+" (iPhone)":"Computer");
