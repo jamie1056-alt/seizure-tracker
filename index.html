@@ -508,6 +508,7 @@ html[data-theme="light"] body:not(.emergency) .obcard{box-shadow:0 1px 2px rgba(
 .appt{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.appt:first-child{border-top:0}
 .appt .d{font-weight:600}.appt .w{color:var(--muted);font-size:13px}.appt .tag{font-size:12px;border-radius:999px;padding:2px 8px;background:var(--panel2);align-self:center;white-space:nowrap}
 .appt .tag.up{background:#e7f1fb;color:#1d4f91}
+.apdoc{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}.apdoc input{margin-bottom:6px;font-weight:600}.apdoc textarea{min-height:140px;font-size:14px}.apdoc .rm{display:inline-block;margin-top:6px;font-size:13px;color:var(--muted)}
 .pill.zz{background:#ece9fb;color:#4b2aa8}.pill.cl{background:#fdeceb;color:#a3262b}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--text);text-align:left;line-height:1.4;margin:2px 0 4px}
 .consent input{width:22px!important;height:22px;flex:none;margin-top:1px}
@@ -1812,6 +1813,10 @@ function buildPdf(daysArg, opts){
     const qs=(a.questions||[]).filter(Boolean);
     if(qs.length){ need(30); text("Questions to ask",M,y+4,10.5,{bold:true}); y+=16;
       qs.forEach((q,i)=>{ const ls2=pdfWrap(q,10,false,CW-24); need(ls2.length*13+6); text(`${i+1}.`,M+4,y+8,10,{bold:true,color:PURPLE}); ls2.forEach((l,j)=>text(l,M+22,y+8+j*13,10)); y+=ls2.length*13+6; }); y+=8; }
+    const ds=(a.docs||[]).filter(d=>d.title||d.text);
+    if(ds.length){ need(30); text("Results and talking points",M,y+4,10.5,{bold:true}); y+=16;
+      ds.forEach(d=>{ if(d.title){ const tl=pdfWrap(d.title,10,true,CW-16); need(tl.length*13+20); rect(M,y,3,tl.length*13+4,PURPLE); tl.forEach((l,j)=>text(l,M+10,y+11+j*13,10,{bold:true})); y+=tl.length*13+8; }
+        pdfWrap(d.text||"",9.5,false,CW-10).forEach(l=>{ need(13); if(l) text(l,M+10,y+8,9.5); y+=12.5; }); y+=10; }); y+=4; }
     need(40); text(a.outcome?"What was said and agreed":"Notes from the appointment",M,y+4,10.5,{bold:true}); y+=14;
     if(a.outcome){ pdfWrap(a.outcome,10,false,CW).forEach(l=>{ need(14); text(l,M,y+8,10); y+=13; }); y+=10; }
     else { for(let i=0;i<6;i++){ need(24); y+=22; line(M,y,M+CW,y,"#c9c4ea",0.6); } y+=16; }
@@ -2499,7 +2504,7 @@ function renderExtras(){
   $("#noteAll").classList.toggle("hidden", ns.length <= 3);
   const al = $("#apptList"), now = Date.now();
   const up = appts.filter(a => a.date >= now - 3*3600e3).sort((a,b) => a.date - b.date), past = appts.filter(a => a.date < now - 3*3600e3).sort((a,b) => b.date - a.date);
-  const row = (a, upc) => `<div class="appt" data-aid="${esc(a.id)}"><div><div class="d">${esc(fmtDate(a.date))} · ${esc(fmtTime(a.date))}</div><div class="w">${esc(a.clinician || "Appointment")}${a.address ? ` · ${esc(a.address.split(",")[0])}` : ""}${(a.questions||[]).length ? ` · ${a.questions.length} question${a.questions.length > 1 ? "s" : ""}` : ""}</div></div><span class="tag ${upc ? "up" : ""}">${upc ? "Coming up" : (a.outcome ? "Notes added" : "Add notes")}</span></div>`;
+  const row = (a, upc) => `<div class="appt" data-aid="${esc(a.id)}"><div><div class="d">${esc(fmtDate(a.date))} · ${esc(fmtTime(a.date))}</div><div class="w">${esc(a.clinician || "Appointment")}${a.address ? ` · ${esc(a.address.split(",")[0])}` : ""}${(a.questions||[]).length ? ` · ${a.questions.length} question${a.questions.length > 1 ? "s" : ""}` : ""}${(a.docs||[]).length ? ` · ${a.docs.length} result${a.docs.length > 1 ? "s" : ""}` : ""}</div></div><span class="tag ${upc ? "up" : ""}">${upc ? "Coming up" : (a.outcome ? "Notes added" : "Add notes")}</span></div>`;
   al.innerHTML = (up.length || past.length) ? up.map(a => row(a, true)).join("") + past.slice(0, 4).map(a => row(a, false)).join("") : `<div class="empty" style="padding:4px 0">No appointments yet.</div>`;
   al.querySelectorAll("[data-aid]").forEach(el => el.onclick = () => openAppt(appts.find(a => a.id === el.dataset.aid)));
   $("#apptAdd").classList.toggle("hidden", !canAppt());
@@ -2536,7 +2541,7 @@ function saveAppt(a){
   if(isNew){ a.by = me || "local"; a.byName = myName || ""; appts.push(a); } else appts = appts.map(x => x.id === a.id ? {...x, ...a} : x);
   ls.set(xKey("appts"), appts); renderExtras();
   if(backend === "firebase" && curChild){
-    const data = {date: a.date, clinician: a.clinician || "", address: a.address || "", questions: a.questions || [], outcome: a.outcome || "", updatedBy: me, updatedAt: F.serverTimestamp()};
+    const data = {date: a.date, clinician: a.clinician || "", address: a.address || "", questions: a.questions || [], docs: (a.docs || []).map(d => ({id: d.id, title: d.title || "", text: d.text || ""})), outcome: a.outcome || "", updatedBy: me, updatedAt: F.serverTimestamp()};
     if(isNew){ data.by = me; data.byName = myName; data.createdAt = F.serverTimestamp(); }
     F.setDoc(F.doc(fdb, "children", curChild.id, "appointments", a.id), data, {merge: !isNew}).catch(e => handleDbErr(e, "save"));
   }
@@ -2677,21 +2682,25 @@ async function imageToCanvas(file){
   c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
   const g = c.getContext("2d"); g.filter = "grayscale(1) contrast(1.3)"; g.drawImage(bmp, 0, 0, c.width, c.height); return c;
 }
-async function readLetterFile(file, onStatus){
+async function readLetterFile(file, onStatus, maxPages = 3){
   if(/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name)){
     onStatus("Reading the PDF…");
     const pdfjs = await import(PDFJS_URL); pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
     const doc = await pdfjs.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
     let text = "";
-    for(let p = 1; p <= Math.min(doc.numPages, 3); p++){
+    for(let p = 1; p <= Math.min(doc.numPages, maxPages); p++){
       const tc = await (await doc.getPage(p)).getTextContent();
       let lastY = null; tc.items.forEach(it => { const y = Math.round(it.transform[5]); if(lastY !== null && Math.abs(y - lastY) > 2) text += "\n"; else if(lastY !== null) text += " "; text += it.str; if(it.hasEOL) { text += "\n"; lastY = null; } else lastY = y; }); text += "\n";
     }
     if(text.replace(/\s/g, "").length > 60) return text;
     onStatus("This PDF is a scan – reading the text from the image…");
-    const page = await doc.getPage(1), vp = page.getViewport({scale: 2}), c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
-    await page.render({canvasContext: c.getContext("2d"), viewport: vp}).promise;
-    return ocrCanvas(c, pc => onStatus(`Reading the letter… ${pc}%`));
+    const scanPages = Math.min(doc.numPages, maxPages > 3 ? 5 : 1); let out = "";
+    for(let p = 1; p <= scanPages; p++){
+      const page = await doc.getPage(p), vp = page.getViewport({scale: 2}), c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+      await page.render({canvasContext: c.getContext("2d"), viewport: vp}).promise;
+      out += await ocrCanvas(c, pc => onStatus(`Reading ${scanPages > 1 ? `page ${p} of ${scanPages}` : "the letter"}… ${pc}%`)) + "\n";
+    }
+    return out;
   }
   onStatus("Reading the letter… (the first time, the reader takes a moment to download)");
   return ocrCanvas(await imageToCanvas(file), pc => onStatus(`Reading the letter… ${pc}%`));
@@ -2713,6 +2722,11 @@ function openAppt(a, note){
     <a id="apMap" class="${a.address ? "" : "hidden"}" href="#" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-weight:600;color:var(--accent)">📍 Open in Google Maps</a>
     <label>Questions to ask <span style="font-weight:400;color:var(--muted)">– one per line</span></label>
     <textarea id="apQs" placeholder="e.g. Should we change the rescue medication timing?&#10;Is the VNS setting right?">${esc((a.questions || []).join("\n"))}</textarea>
+    <label>Results and talking points <span style="font-weight:400;color:var(--muted)">– e.g. a test result to discuss</span></label>
+    <div id="apDocs"></div>
+    ${ro ? "" : `<div class="row" style="margin-top:8px"><button id="apDocFile"><span class="em">📎</span> From a PDF or photo</button><button id="apDocNew"><span class="em">✏️</span> Type or paste</button></div>
+    <input type="file" id="apDocInput" accept="image/*,application/pdf" class="hidden">
+    <div id="apDocStatus" class="note hidden" style="margin-top:8px"></div>`}
     <label>${past ? "What was said and agreed" : "After the appointment: what was said and agreed"}</label>
     <textarea id="apOut" placeholder="e.g. Increase dose from next week. Review in 3 months.">${esc(a.outcome || "")}</textarea>
     <div class="note" style="margin-top:10px">The <b>appointment pack</b> is a PDF with these questions, space for notes, and a seizure report covering ${packDays(a) === 90 ? "the last 3 months" : `the ${packDays(a)} days since the previous appointment`}.</div>
@@ -2745,7 +2759,37 @@ function openAppt(a, note){
     finally{ $("#apScan").disabled = false; $("#apScanFile").value = ""; }
   };
   if($("#apPasteGo")) $("#apPasteGo").onclick = () => { if(fillFrom($("#apPasteTxt").value)) $("#apPasteBox").classList.add("hidden"); };
-  const read = () => ({...a, date: new Date($("#apDate").value).getTime() || a.date, clinician: $("#apWho").value.trim(), address: $("#apAddr").value.trim(), questions: $("#apQs").value.split("\n").map(x => x.trim()).filter(Boolean), outcome: $("#apOut").value.trim()});
+  // results and talking points: only text is kept – the file itself is never saved or uploaded
+  const DOC_MAX = 15000, DOCS_MAX = 8;
+  let docs = (a.docs || []).map(d => ({...d}));
+  const syncDocs = () => { document.querySelectorAll("#apDocs .apdoc").forEach(el => { const d = docs.find(x => x.id === el.dataset.did); if(d){ d.title = el.querySelector(".apdT").value.trim(); d.text = el.querySelector(".apdX").value.trim().slice(0, DOC_MAX); } }); };
+  const renderDocs = (focusId) => {
+    const box = $("#apDocs");
+    box.innerHTML = docs.length ? docs.map(d => `<div class="apdoc" data-did="${esc(d.id)}"><input class="apdT" maxlength="120" value="${esc(d.title || "")}" placeholder="e.g. Sleep EEG result, 30 Oct"><textarea class="apdX" maxlength="${DOC_MAX}" placeholder="The result, or the points you want to talk about">${esc(d.text || "")}</textarea>${ro ? "" : `<a href="#" class="rm" data-drm="${esc(d.id)}">Remove</a>`}</div>`).join("") : `<div class="empty" style="padding:4px 0">${ro ? "None added." : "None yet. Add a test result or letter to talk through at the appointment."}</div>`;
+    if(ro) box.querySelectorAll("input,textarea").forEach(x => x.disabled = true);
+    box.querySelectorAll("[data-drm]").forEach(l => l.onclick = e => { e.preventDefault(); syncDocs(); docs = docs.filter(x => x.id !== l.dataset.drm); renderDocs(); });
+    if(focusId){ const el = box.querySelector(`[data-did="${focusId}"] .apdX`); if(el){ el.scrollIntoView({block: "center"}); el.focus(); } }
+  };
+  const addDoc = (title, text) => { syncDocs(); if(docs.length >= DOCS_MAX){ toast(`Up to ${DOCS_MAX} results per appointment`); return null; } const d = {id: uid(), title, text: (text || "").slice(0, DOC_MAX)}; docs.push(d); renderDocs(d.id); return d; };
+  renderDocs();
+  if($("#apDocNew")) $("#apDocNew").onclick = () => addDoc("", "");
+  if($("#apDocFile")) $("#apDocFile").onclick = () => $("#apDocInput").click();
+  if($("#apDocInput")) $("#apDocInput").onchange = async () => {
+    const f = $("#apDocInput").files[0]; if(!f) return;
+    const st = $("#apDocStatus"); st.classList.remove("hidden"); const say = m => { st.innerHTML = m; };
+    $("#apDocFile").disabled = true;
+    try{
+      let text = await readLetterFile(f, say, 10);
+      text = String(text || "").replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+      if(text.replace(/\s/g, "").length < 20){ say("Couldn't read any text from that – try a clearer photo, or tap <b>Type or paste</b>."); return; }
+      const cut = text.length > DOC_MAX;
+      const title = f.name.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ").trim().slice(0, 120) || "Result";
+      if(addDoc(title, text)) say(`Read the text from <b>${esc(f.name)}</b>${cut ? " (it was long, so only the first part was kept)" : ""}. <b>Edit it down to the points you want to talk about</b> and give it a short title. Only the text is kept – the file itself isn't saved or uploaded.`);
+      else st.classList.add("hidden");
+    }catch(e){ console.warn(e); say("Couldn't read that file here. Check you have signal (the reader downloads the first time), or tap <b>Type or paste</b>."); }
+    finally{ $("#apDocFile").disabled = false; $("#apDocInput").value = ""; }
+  };
+  const read = () => { syncDocs(); return {...a, date: new Date($("#apDate").value).getTime() || a.date, clinician: $("#apWho").value.trim(), address: $("#apAddr").value.trim(), questions: $("#apQs").value.split("\n").map(x => x.trim()).filter(Boolean), docs: docs.filter(d => d.title || d.text).map(d => ({id: d.id, title: d.title, text: d.text})), outcome: $("#apOut").value.trim()}; };
   if($("#apNo")) $("#apNo").onclick = hideSheet;
   if($("#apDel")) $("#apDel").onclick = () => confirmSheet("Delete this appointment?", "Its questions and notes will be removed for everyone on the team.", "Delete", () => delAppt(a.id));
   if($("#apSave")) $("#apSave").onclick = () => { saveAppt(read()); hideSheet(); toast("Appointment saved"); };
@@ -2773,7 +2817,7 @@ function openAppt(a, note){
 $("#apptAdd").onclick = () => openAppt(null);
 
 // ---------- feedback ----------
-const APP_VERSION="2026.11.29-58";
+const APP_VERSION="2026.12.06-59";
 const FEEDBACK_TO="jamie1056@gmail.com";
 function feedbackHref(){
   const ua=navigator.userAgent, am=ua.match(/(Android [\d.]+);\s*([^;)]+)\)/), phone=am?`${am[1]}${am[2]&&am[2]!=="K"?" – "+am[2]:""}`:(/iPhone|iPad/.test(ua)?(ua.match(/OS [\d_]+/)||["iPhone"])[0].replace(/_/g,".")+" (iPhone)":"Computer");
