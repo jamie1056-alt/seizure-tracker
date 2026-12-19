@@ -1,9 +1,11 @@
 # Seizure Tracker – change log
 
-Newest first. Written in plain language from the project's commit history. App versions are shown where recorded in the code (2026.11.29-58 and 2026.12.06-59); earlier builds were not numbered in the history.
+Newest first. Written in plain language from the project's commit history. App versions are shown where recorded in the code (2026.11.29-58 onwards); earlier builds were not numbered in the history.
 
-## 19 Dec 2026 – version 2026.12.19-60
-- App: new **What's new** card in Settings with these release notes and the version number, plus a **Watch the welcome video** link.
+## 19 Dec 2026 – version 2026.12.19-61
+- App: the invite link box is now an **Invite someone** button. It opens a share dialog – WhatsApp, email, text message, copy message, or the phone's other share options – with a ready-written message for the person you're inviting. "Share the last invite again" reopens it.
+- App: the person who opens an invite sees a clearer sign-in line, then a **Join team** screen showing who invited them, their role, and what to do next.
+- App (build 60): new **What's new** card in Settings and a **Watch the welcome video** link.
 - Getting Started guide:
   - New 3-step quick start at the top.
   - New 3-minute captioned welcome video in the guide (no voice-over yet).

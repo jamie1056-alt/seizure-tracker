@@ -63,7 +63,7 @@ textarea{min-height:80px;resize:vertical}
 .chip{padding:8px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:14px}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .primary{background:var(--blue);color:#fff;font-weight:700}
-.rel li b{display:inline!important;margin:0!important}.rel summary{cursor:pointer;font-weight:700;padding:6px 0}.rel{border-top:1px solid rgba(127,127,160,.25)}.rel .disc{margin:2px 0 10px}
+.rel li b{display:inline!important;margin:0!important}#sheet .disc li b{display:inline!important;margin:0!important}.rel summary{cursor:pointer;font-weight:700;padding:6px 0}.rel{border-top:1px solid rgba(127,127,160,.25)}.rel .disc{margin:2px 0 10px}
 .btnlink{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:700;border-radius:14px;padding:12px 16px}
 .danger{background:transparent;color:var(--red2);border:1px solid #5a2a2c}
 .ghost{background:transparent;border:1px solid var(--line)}
@@ -738,7 +738,7 @@ html[data-theme="light"] body:not(.emergency) .obcard{box-shadow:0 1px 2px rgba(
       <h2>What's new</h2>
       <p style="color:var(--muted);font-size:13px;margin:0 0 10px">Version <b id="appVerTxt"></b></p>
       <details open class="rel"><summary>19 Dec 2026</summary>
-        <ul class="disc"><li>New <b>What's new</b> list and a link to the <b>welcome video</b> in Settings.</li>
+        <ul class="disc"><li><b>Invite someone</b> button: choose WhatsApp, email, text message, copy or more options, and the person you invite now gets a clearer "Join the team" screen.</li><li>New <b>What's new</b> list and a link to the <b>welcome video</b> in Settings.</li>
         <li>Getting started guide: quick start, clearer steps for starting the timer, a "can't see the button?" checklist, and more troubleshooting help.</li></ul></details>
       <details class="rel"><summary>6 Dec 2026</summary>
         <ul class="disc"><li>Appointments: add <b>results and talking points</b> – read the text from a PDF or photo, or type or paste it. Only the text is kept.</li></ul></details>
@@ -2283,7 +2283,7 @@ async function acceptPendingJoin(){
     const d = inv.data();
     if(d.usedBy){ ls.del(LOCAL_JOIN); toast(d.usedBy === me ? "You've already joined" : "That invite has already been used – ask for a new one"); return; }
     if(d.expiresAt && d.expiresAt.toMillis() < Date.now()){ ls.del(LOCAL_JOIN); toast("That invite has expired – ask for a new one"); return; }
-    const ok = await askConfirm(`Join ${d.childName || "this child"}'s team?`, `${d.createdByName || "Someone"} has invited you as a ${ROLE_LABEL[d.role].toLowerCase()}: ${ROLE_HELP[d.role]}.`, "Join");
+    const ok = await askJoin(d);
     ls.del(LOCAL_JOIN);
     if(!ok) return;
     const b = F.writeBatch(fdb);
@@ -2321,7 +2321,7 @@ function showOnboarding(signInOnly){
   const join = ls.get(LOCAL_JOIN, null);
   $("#obLocal").classList.toggle("hidden", !!join);
   $("#obLocalBtn").textContent = signInOnly ? "Not now – keep using this phone only" : "Use on this phone";
-  $("#obIntro").textContent = join ? "You've been invited to help look after a child. Sign in to join their team." : signInOnly ? "Sign in to back up and share the log." : "Time seizures, follow the care plan, and keep a clear record.";
+  $("#obIntro").textContent = join ? "You've been invited to join a child's care team. Sign in with Google (or an email link) to continue – you'll see who invited you before you join." : signInOnly ? "Sign in to back up and share the log." : "Time seizures, follow the care plan, and keep a clear record.";
   $("#obEmailSent").classList.add("hidden"); $("#obEmailForm").classList.remove("hidden");
 }
 function hideOnboarding(){ $("#onboard").classList.add("hidden"); }
@@ -2431,6 +2431,45 @@ async function deleteChild(){
   }catch(e){ toast("Couldn't delete – check your signal and try again"); console.warn(e); }
 }
 let lastInvite = null;
+function inviteMessage(link, role){
+  const who = (curChild && curChild.name) || "a child";
+  return `Hi, I'd like you to join ${who}'s team in Seizure Tracker – a shared log of seizures and the care plan.\n\nYou'll be a ${ROLE_LABEL[role].toLowerCase()} (${ROLE_HELP[role]}).\n\nTo join:\n1. Open this link on your phone: ${link}\n2. Sign in with Google and tick to agree to the privacy notice.\n3. Tap Join.\n\nThe link works once and expires in 7 days.`;
+}
+function openInviteSheet(link, role){
+  const msg = inviteMessage(link, role), who = (curChild && curChild.name) || "this child";
+  const enc = encodeURIComponent, subj = `Invitation to join ${who}'s team in Seizure Tracker`;
+  const btn = "display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 8px;border-radius:14px;font-weight:700;text-decoration:none;border:1.5px solid rgba(91,63,216,.35);background:var(--panel2);color:var(--text);font-size:15px;text-align:center";
+  showSheet(`<h3>Invite to ${esc(who)}'s team</h3>
+    <p style="color:var(--muted);margin:4px 0 12px;font-size:14px">They'll join as a <b style="color:var(--text)">${esc(ROLE_LABEL[role].toLowerCase())}</b> (${esc(ROLE_HELP[role])}). The link works <b style="color:var(--text)">once</b> and expires in <b style="color:var(--text)">7 days</b>. Choose how to send it:</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <a href="https://wa.me/?text=${enc(msg)}" target="_blank" rel="noopener" style="${btn};background:#25d366;color:#07310f;border-color:#25d366"><span class="em">💬</span> WhatsApp</a>
+      <a href="mailto:?subject=${enc(subj)}&body=${enc(msg)}" style="${btn}"><span class="em">✉️</span> Email</a>
+      <a href="sms:?&body=${enc(msg)}" style="${btn}"><span class="em">📱</span> Text message</a>
+      <button id="invCopy" style="${btn}"><span class="em">📋</span> Copy message</button>
+      ${navigator.share ? `<button id="invMore" style="${btn};grid-column:1/-1"><span class="em">📤</span> More options…</button>` : ""}
+    </div>
+    <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;font-size:14px">See the message that will be sent</summary>
+      <div style="white-space:pre-wrap;font-size:13px;color:var(--muted);margin-top:8px;word-break:break-word">${esc(msg)}</div></details>
+    <div class="dialog-btns"><button class="ghost" id="invDone">Done</button></div>`);
+  $("#invCopy").onclick = async () => { try{ await navigator.clipboard.writeText(msg); toast("Message copied – paste it into any app"); }catch{ toast("Couldn't copy – use one of the other options"); } };
+  const mo = $("#invMore"); if(mo) mo.onclick = () => navigator.share({title: subj, text: msg}).catch(()=>{});
+  $("#invDone").onclick = hideSheet;
+}
+function askJoin(d){
+  return new Promise(res => {
+    const who = d.childName || "this child", role = d.role;
+    showSheet(`<h3>Join ${esc(who)}'s team?</h3>
+      <p style="margin:4px 0 10px">${esc(d.createdByName || "Someone")} has invited you to help look after ${esc(who)}.</p>
+      <div class="note" style="margin:0 0 10px">Your role: <b>${esc(ROLE_LABEL[role])}</b> – ${esc(ROLE_HELP[role])}.</div>
+      <ul class="disc"><li>Everyone on the team sees the same shared log.</li>
+      <li>${role==="viewer" ? "You can read the log but not change it." : "Tap <b>Log Seizure</b> on the Home screen to start the timer."}</li>
+      <li>The Getting started guide and welcome video are in <b>Settings</b>.</li></ul>
+      <p style="color:var(--muted);font-size:13px;margin:6px 0 0">Seizure Tracker is not a medical device. In an emergency, call 999.</p>
+      <div class="dialog-btns"><button class="ghost" id="ajNo">Not now</button><button class="primary" id="ajYes">Join team</button></div>`);
+    $("#ajNo").onclick = () => { hideSheet(); res(false); };
+    $("#ajYes").onclick = () => { hideSheet(); res(true); };
+  });
+}
 function renderPeople(el){
   if(el.contains(document.activeElement) && /SELECT|INPUT/.test(document.activeElement.tagName)) return;   // don't redraw under someone's finger
   if(!curChild){ el.innerHTML = `<p style="margin:0">Set up a child to start sharing.</p>`; return; }
@@ -2442,7 +2481,7 @@ function renderPeople(el){
     ${owner ? `<div style="margin-top:14px;font-weight:700;color:var(--text)">Invite someone</div>
       <div style="color:var(--muted);font-size:14px;margin-top:4px">Choose what the person you're inviting can do:</div>
       <div class="row" style="margin-top:8px"><select id="invRole"><option value="carer">Carer – log and edit</option><option value="logger">Logger – log only (e.g. school)</option><option value="viewer">Viewer – read only (e.g. nurse)</option><option value="owner">Lead carer – e.g. other parent</option></select></div>
-      <button class="primary" id="invGo" style="width:100%;margin-top:8px">${lastInvite && lastInvite.cid===curChild.id ? "Create another invite link" : "Create invite link"}</button><div id="invOut"></div>
+      <button class="primary" id="invGo" style="width:100%;margin-top:8px">${I("📤")} Invite someone</button>${lastInvite && lastInvite.cid===curChild.id ? `<button id="invAgain" style="width:100%;margin-top:8px">Share the last invite again</button>` : ""}
       <button id="auditBtn" style="width:100%;margin-top:10px">View change history</button>
       <button class="danger" id="delChildBtn" style="width:100%;margin-top:18px">Delete ${esc(curChild.name || "this child")} and all their records</button>`
     : `<button class="danger" id="leaveBtn" style="width:100%;margin-top:12px">Leave ${esc(curChild.name || "this child")}'s team</button>`}`;
@@ -2450,20 +2489,13 @@ function renderPeople(el){
   el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => confirmSheet(`Remove ${names[b.dataset.rm] || "this person"}?`, "They lose access straight away. Entries they logged stay in the log.", "Remove", () => removeMember(b.dataset.rm)));
   const dc = $("#delChildBtn"); if(dc) dc.onclick = () => deleteChild();
   const lb = $("#leaveBtn"); if(lb) lb.onclick = () => confirmSheet("Leave this team?", "You'll no longer see this child's log. A lead carer can invite you again.", "Leave", () => removeMember(me));
-  const showInvite = () => {
-    if(!lastInvite || lastInvite.cid !== curChild.id || !$("#invOut")) return;
-    const link = lastInvite.link;
-    $("#invOut").innerHTML = `<div class="note" style="margin-top:10px">Send this link to the person you're inviting. It works <b>once</b> and expires in <b>7 days</b>.<input id="invLink" readonly value="${esc(link)}" style="margin-top:8px"><div class="row" style="margin-top:8px"><button id="invCopy">Copy link</button>${navigator.share ? `<button class="primary" id="invShare">${I("📤")} Share</button>` : ""}</div></div>`;
-      $("#invCopy").onclick = async () => { try{ await navigator.clipboard.writeText(link); toast("Link copied"); }catch{ $("#invLink").select(); toast("Select and copy the link"); } };
-      const sh = $("#invShare"); if(sh) sh.onclick = () => navigator.share({title: "Seizure Tracker invite", text: `You've been invited to help look after ${curChild.name || "a child"} in Seizure Tracker. Open this link to join:`, url: link}).catch(()=>{});
-  };
-  showInvite();
   const ig = $("#invGo"); if(ig) ig.onclick = async () => {
-    ig.disabled = true; ig.textContent = "Creating…";
-    try{ const role = $("#invRole").value; const link = await createInvite(role); lastInvite = {cid: curChild.id, link, role}; showInvite(); }
+    ig.disabled = true; const label = ig.innerHTML; ig.textContent = "Creating invite…";
+    try{ const role = $("#invRole").value; const link = await createInvite(role); lastInvite = {cid: curChild.id, link, role}; openInviteSheet(link, role); }
     catch(e){ toast(e && e.message ? e.message : "Couldn't create the invite"); }
-    const g = $("#invGo"); if(g){ g.disabled = false; g.textContent = "Create another invite link"; }
+    const g = $("#invGo"); if(g){ g.disabled = false; g.innerHTML = label; }
   };
+  const ia = $("#invAgain"); if(ia) ia.onclick = () => openInviteSheet(lastInvite.link, lastInvite.role);
   const ab = $("#auditBtn"); if(ab) ab.onclick = showAudit;
 }
 async function showAudit(){
@@ -2838,7 +2870,7 @@ function openAppt(a, note){
 $("#apptAdd").onclick = () => openAppt(null);
 
 // ---------- feedback ----------
-const APP_VERSION="2026.12.19-60";
+const APP_VERSION="2026.12.19-61";
 try{ const v=document.getElementById("appVerTxt"); if(v) v.textContent=APP_VERSION; }catch{}
 const FEEDBACK_TO="jamie1056@gmail.com";
 function feedbackHref(){
