@@ -1,0 +1,42 @@
+# Seizure Tracker – change log
+
+Newest first. Written in plain language from the project's commit history. App versions are shown where recorded in the code (2026.11.29-58 and 2026.12.06-59); earlier builds were not numbered in the history.
+
+## 19 Dec 2026 – Getting Started guide
+- New 3-step quick start at the top.
+- Clear instructions for starting the timer: the large red card on the Home tab, the red "Start timer" button on other tabs, or the Android icon shortcut.
+- New "Can't see it, or can't tap it?" checklist (wrong tab, view-only access, sign-in screen, old version).
+- New troubleshooting rows: repeated sign-ins, an empty or phone-only log, the missing Log Seizure button, adding older seizures.
+- New "What's new" box. Fixed bold text breaking across lines inside tip boxes.
+
+## 6 Dec 2026 – version 2026.12.06-59
+- Appointments: add **results and talking points** – read text from a PDF or photo, or type or paste it. Only the text is kept.
+
+## 29 Nov 2026 – version 2026.11.29-58
+- Doctor report: choose the period from a drop-down – 1, 2 or 3 weeks, 1, 2, 3 or 6 months, 1 year, or everything. Your choice is remembered on that phone.
+
+## 26–27 Nov 2026
+- Home start button now reads **Log Seizure – Tap To Start The Timer**, bigger and centred. The Android icon shortcut has its own red icon.
+- Overview tiles redesigned: units beside numbers, short labels, "longest gap", "longest seizure-free run (12 months)".
+- Timer and recovery header redesigned as one strip: Started | Alarm at | Night. The alarm shows as "Alarm at 18 min".
+- Low-battery reminder on the timer.
+- Purple logo in the app header.
+- Videos: compact one-line seizure clock on the video.
+- Backup card says the log is saved to your account (Google, London).
+
+## 23–25 Nov 2026
+- Night mode timer (dim red on black, 9pm–7am) and an "Another seizure has started" button that links seizures as a cluster.
+- Awake or asleep, with wake time. Handover notes.
+- Appointments with a PDF pack; add to Google Calendar or other calendars; separate address with a Google Maps link.
+- Share a calendar event into the app, or paste details; scan a letter (photo or PDF) to fill in an appointment, on the phone only.
+- Privacy notice with consent, and a link in Settings.
+
+## 22 Nov 2026 – first release
+- Installable app with a phone-only mode, then Firebase sign-in (Google or email link), shared logs, children, roles (Lead carer, Carer, Logger, Viewer) and single-use invites.
+- Emergency timer, care plan prompts, VNS and rescue medication, recovery timer and recovery position diagram, Info for 999.
+- PDF report and email to the doctor, with the logo and app name.
+- Getting Started guide with screenshots; "not a medical device" disclaimer throughout.
+- Send feedback button (technical details only, never seizure information).
+- Lead carers can delete a child and all their records (type to confirm).
+- Seizure type picker with short descriptions.
+- New purple stopwatch icon.

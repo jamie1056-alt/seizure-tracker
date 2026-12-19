@@ -35,7 +35,7 @@ ol.steps li,ul.ticks li{margin:4px 0}
 .tip,.warn{border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
 .tip{background:var(--shade);border-left:4px solid var(--p)}
 .warn{background:#fff1f1;border-left:4px solid var(--red)}
-.tip b:first-child,.warn b:first-child{display:block;margin-bottom:2px}
+.tip>b:first-child,.warn>b:first-child{display:block;margin-bottom:2px}
 table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
 th{background:var(--p);color:#fff;text-align:left;padding:9px 10px;font-weight:600}
 td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -83,6 +83,27 @@ footer img{width:34px;height:34px;border-radius:9px}
   <li><a href="#tips">Tips and troubleshooting</a></li>
   <li><a href="#important">Important information</a></li>
 </ol></nav>
+
+<section id="quick">
+  <div class="tip" style="margin:18px 0 0"><b>Quick start – 3 steps</b>
+    <ol class="steps" style="margin:8px 0 0">
+      <li><b>Install it</b> to your home screen (<a href="#install">section 2</a>). From then on, <b>always open it from the purple stopwatch icon</b> – not from a link in a message or email.</li>
+      <li><b>Sign in</b> with <b>Continue with Google</b> so the whole team shares one log (<a href="#first">section 3</a>). Only choose "Use on this phone" if it will be the only phone.</li>
+      <li><b>Know where the timer starts.</b> On the <b>Home</b> tab it's the large red card at the top: <span class="btn red">Log Seizure – Tap To Start The Timer</span>. On other tabs, tap the red <span class="btn red">⏱ Start timer</span> button at the bottom right (<a href="#during">section 5</a>).</li>
+    </ol>
+  </div>
+</section>
+
+<section id="new">
+  <h3>What's new</h3>
+  <ul class="ticks">
+    <li><b>Appointments:</b> add <b>results and talking points</b> – read the text from a result or letter (PDF or photo, kept only as text) or type it in.</li>
+    <li><b>Doctor report:</b> choose the period from a drop-down (1–3 weeks, 1, 2, 3 or 6 months, 1 year, or everything).</li>
+    <li><b>Home:</b> the start button now reads <b>Log Seizure – Tap To Start The Timer</b>; the overview tiles and timer header have been redesigned; the timer shows a low-battery reminder.</li>
+    <li><b>This guide:</b> a quick start, clearer instructions for starting the timer, and more troubleshooting help.</li>
+  </ul>
+  <p style="font-size:14px;color:var(--muted,#5b5f7a)">The full list is in <a href="https://github.com/jamie1056-alt/seizure-tracker/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+</section>
 
 <section id="what">
   <h2><span class="n">1</span>What the app does</h2>
@@ -154,7 +175,20 @@ footer img{width:34px;height:34px;border-radius:9px}
   <div class="split rev">
     <div><img class="shot" src="timer.png" alt="Timer running"><div class="cap">The emergency timer</div></div>
     <div>
-      <p>Tap the big red <span class="btn red">Log Seizure</span> button on the Home screen – or <span class="btn red">Start timer</span> on any other screen.</p>
+      <p><b>Start the timer</b> in whichever of these is quickest:</p>
+      <ul class="ticks">
+        <li><b>Home tab</b> (house icon, bottom left): tap the large red card near the top, under "Hello", that says <span class="btn red">Log Seizure – Tap To Start The Timer</span>. The whole card is the button.</li>
+        <li><b>History or Settings tab:</b> tap the red <span class="btn red">⏱ Start timer</span> button floating at the bottom right, just above the menu.</li>
+        <li><b>From the phone's home screen (Android):</b> press and hold the app icon and choose <b>Start seizure timer</b>.</li>
+      </ul>
+      <div class="tip"><b>Can't see it, or can't tap it?</b>
+        <ul style="margin:6px 0 0;padding-left:18px">
+          <li>Check you're on the <b>Home</b> tab, or look bottom right on the other tabs.</li>
+          <li>If the card is <b>greyed out</b> and a banner says <i>"You have view-only access"</i>, your role is <b>Viewer</b>. Ask a lead carer to change you to Carer or Logger (<a href="#team">section 10</a>).</li>
+          <li>If you see a <b>sign-in screen</b> instead, sign in with <b>Continue with Google</b>.</li>
+          <li>Still not there? Close the app fully (swipe it away) and reopen it while you have signal to load the latest version.</li>
+        </ul>
+      </div>
       <ol class="steps">
         <li><b>Tap the screen once</b> to switch on alarm sounds (phones need a tap before they'll play sound).</li>
         <li>Follow the <b>care plan prompts</b> as they appear and tap <span class="btn blue">Done</span> or <span class="btn">Not needed</span>.</li>
@@ -329,6 +363,10 @@ footer img{width:34px;height:34px;border-radius:9px}
     <tr><td>The email or camera doesn't open</td><td>Make sure you're using the installed app or Chrome/Safari – not a link opened inside another app.</td></tr>
     <tr><td>An invite link says it's used or expired</td><td>Ask the lead carer for a new one.</td></tr>
     <tr><td>Something's wrong or confusing</td><td>Go to <b>Settings → Send feedback or report a problem</b>. It opens an email with technical details filled in (never seizure information) – add what happened and a screenshot.</td></tr>
+    <tr><td>You keep being asked to sign in</td><td>Open the app from the <b>home-screen icon</b>, not from a link in WhatsApp or email – links open in a separate browser that doesn't know you're signed in. On Samsung phones, switch off battery options that put unused apps to sleep or clear their data (<b>Settings → Battery → Background usage limits</b>) and set Chrome's battery use to <b>Unrestricted</b>. Then sign in with <b>Continue with Google</b>.</td></tr>
+    <tr><td>The log looks empty, or says "Saved on this phone only"</td><td>You may have chosen <b>Use on this phone</b>, which starts a separate log on that phone. Sign in to see the shared log. Entries made in phone-only mode stay on that phone until you copy them across when you set up – ask the lead carer for help.</td></tr>
+    <tr><td>The <b>Log Seizure</b> button is greyed out or missing</td><td>See <a href="#during">section 5</a> – it's usually view-only access, a sign-in screen or the wrong tab.</td></tr>
+    <tr><td>You need to add older seizures</td><td>For one or two, use <span class="btn">+ Log past</span>. For many, the lead carer can load a file with <b>Settings → Backup → Restore backup</b>. It only adds entries that are missing and never deletes anything.</td></tr>
     <tr><td>Practise</td><td>Start the timer, tap a few buttons and then <b>Started by mistake</b> – nothing is saved.</td></tr>
   </table>
 </section>
