@@ -2,13 +2,15 @@
 
 Newest first. Written in plain language from the project's commit history. App versions are shown where recorded in the code (2026.11.29-58 and 2026.12.06-59); earlier builds were not numbered in the history.
 
-## 19 Dec 2026 – Getting Started guide
-- New 3-step quick start at the top.
-- New 3-minute captioned welcome video in the guide (no voice-over yet).
-- Clear instructions for starting the timer: the large red card on the Home tab, the red "Start timer" button on other tabs, or the Android icon shortcut.
-- New "Can't see it, or can't tap it?" checklist (wrong tab, view-only access, sign-in screen, old version).
-- New troubleshooting rows: repeated sign-ins, an empty or phone-only log, the missing Log Seizure button, adding older seizures.
-- New "What's new" box. Fixed bold text breaking across lines inside tip boxes.
+## 19 Dec 2026 – version 2026.12.19-60
+- App: new **What's new** card in Settings with these release notes and the version number, plus a **Watch the welcome video** link.
+- Getting Started guide:
+  - New 3-step quick start at the top.
+  - New 3-minute captioned welcome video in the guide (no voice-over yet).
+  - Clear instructions for starting the timer: the large red card on the Home tab, the red "Start timer" button on other tabs, or the Android icon shortcut.
+  - New "Can't see it, or can't tap it?" checklist (wrong tab, view-only access, sign-in screen, old version).
+  - New troubleshooting rows: repeated sign-ins, an empty or phone-only log, the missing Log Seizure button, adding older seizures.
+  - New "What's new" box. Fixed bold text breaking across lines inside tip boxes.
 
 ## 6 Dec 2026 – version 2026.12.06-59
 - Appointments: add **results and talking points** – read text from a PDF or photo, or type or paste it. Only the text is kept.
