@@ -101,6 +101,7 @@ footer img{width:34px;height:34px;border-radius:9px}
   <h3>What's new</h3>
   <ul class="ticks">
     <li><b>Care plan steps:</b> a lead carer can mark each one as a VNS swipe, rescue medication or only a reminder, so one tap on the timer records it.</li>
+    <li><b>Inviting people:</b> a new <b>Invite someone</b> button, with a ready-written message, and a clearer <b>Join team</b> screen.</li>
     <li><b>Appointments:</b> add <b>results and talking points</b> – read the text from a result or letter (PDF or photo, kept only as text) or type it in.</li>
     <li><b>Doctor report:</b> choose the period from a drop-down (1–3 weeks, 1, 2, 3 or 6 months, 1 year, or everything).</li>
     <li><b>Home:</b> the start button now reads <b>Log Seizure – Tap To Start The Timer</b>; the overview tiles and timer header have been redesigned; the timer shows a low-battery reminder.</li>
@@ -162,9 +163,10 @@ footer img{width:34px;height:34px;border-radius:9px}
         <li><b>Child's name, age and home address</b> – shown on the 999 card.</li>
         <li><b>Medical information</b> – diagnosis, VNS, rescue medication, allergies.</li>
         <li><b>Emergency contacts.</b></li>
-        <li><b>Alarm time</b> – when the alarm should sound (for example 5 minutes, as in the care plan).</li>
+        <li><b>Alarm time</b> – when the alarm should sound (for example 5 minutes, as in the care plan). <b>It's set to 18 minutes until you change it</b>, so check this first.</li>
         <li><b>Care plan steps</b> – what to do and when, e.g. "2:00 swipe the VNS magnet", "5:00 give rescue medication". The timer prompts you at each one. Mark each one as a VNS swipe, rescue medication or only a reminder.</li>
         <li><b>VNS</b> – the gap between swipes and the maximum number.</li>
+        <li><b>Clusters</b> – warns you on the timer when a set number of seizures happen within a set number of hours. It's off (0) until you set it.</li>
         <li><b>Recovery checks</b> – how often to be reminded to check breathing.</li>
         <li><b>Doctor's email.</b></li>
       </ul>
@@ -181,7 +183,7 @@ footer img{width:34px;height:34px;border-radius:9px}
     <div>
       <p><b>Start the timer</b> in whichever of these is quickest:</p>
       <ul class="ticks">
-        <li><b>Home tab</b> (house icon, bottom left): tap the large red card near the top, under "Hello", that says <span class="btn red">Log Seizure – Tap To Start The Timer</span>. The whole card is the button.</li>
+        <li><b>Home tab</b> (house icon, bottom left): tap the large red card near the top that says <span class="btn red">Log Seizure – Tap To Start The Timer</span>. The whole card is the button.</li>
         <li><b>History or Settings tab:</b> tap the red <span class="btn red">⏱ Start timer</span> button floating at the bottom right, just above the menu.</li>
         <li><b>From the phone's home screen (Android):</b> press and hold the app icon and choose <b>Start seizure timer</b>.</li>
       </ul>
@@ -189,7 +191,8 @@ footer img{width:34px;height:34px;border-radius:9px}
         <ul style="margin:6px 0 0;padding-left:18px">
           <li>Check you're on the <b>Home</b> tab, or look bottom right on the other tabs.</li>
           <li>If the card is <b>greyed out</b> and a banner says <i>"You have view-only access"</i>, your role is <b>Viewer</b>. Ask a lead carer to change you to Carer or Logger (<a href="#team">section 10</a>).</li>
-          <li>If you see a <b>sign-in screen</b> instead, sign in with <b>Continue with Google</b>.</li>
+          <li>If you see a <b>sign-in screen</b> during a seizure, don't stop to sign in. Tap <b>Seizure happening now? Start the timer</b> at the bottom.
+            It won't have the child's own alarm time or care plan, so follow the written plan. It saves on that phone only, so note the start time and length, then add it with <b>+ Log past</b> once you've signed in.</li>
           <li>Still not there? Close the app fully (swipe it away) and reopen it while you have signal to load the latest version.</li>
         </ul>
       </div>
@@ -203,7 +206,7 @@ footer img{width:34px;height:34px;border-radius:9px}
             <li><span class="btn">Rescue med given</span></li>
             <li><span class="btn">Mark moment</span> – tap everything you can see (jerking, staring, lips blue…). These are filled into the record for you afterwards.</li>
           </ul></li>
-        <li>When the alarm time is reached the alarm sounds. <span class="btn">Silence alarm</span> appears only once it's ringing.</li>
+        <li>When the alarm time is reached the alarm sounds. <span class="btn">Stop alarm sound</span> appears only once it's ringing. The timer keeps running.</li>
         <li>When it stops, tap <span class="btn green">Seizure ended</span>.</li>
       </ol>
       <p>If the phone's battery is <b>15% or lower</b> and not charging, a yellow <b>🔋 Battery low – plug in if you can</b> reminder shows on the timer, between the clock and the buttons (Android only).</p>
@@ -276,7 +279,7 @@ footer img{width:34px;height:34px;border-radius:9px}
     <li>Go to <b>History → Appointments → Prepare for an appointment</b>.</li>
     <li><b>Got a letter?</b> Tap <b>📷 Scan a letter</b> and take a photo of it, or pick the PDF from your email. The app reads the date, time, who it's with and the address – on your phone; the letter isn't saved or uploaded. Always check what it fills in.</li>
     <li><b>Already in your calendar?</b> In Google Calendar open the event, tap <b>Share</b> and choose <b>Seizure Tracker</b> – a new appointment opens already filled in. Or copy the event, an email or a letter's text and tap <b>📋 Paste details</b>. Always check the details it fills in.</li>
-    <li>Add the date, who it's with, the <b>address</b> (tap <b>📍 Open in Google Maps</b> for directions) and your <b>questions</b> – one per line. Anyone on the team can see them.</li>
+    <li>Add the date, who it's with, the <b>address</b> (tap <b>📍 Open in Google Maps</b> for directions) and your <b>questions</b> – one per line. Lead carers and carers can add or change appointments. Everyone on the team can see them.</li>
     <li><b>Results to talk about?</b> Under <b>Results and talking points</b>, tap <b>📎 From a PDF or photo</b> to read the text from a test result or letter, then edit it down to the points you want to raise – or tap <b>✏️ Type or paste</b>. Only the text is kept; the file itself isn't saved or uploaded.</li>
     <li>Tap <span class="btn blue">Send pack</span> or <span class="btn">Download pack</span>: a PDF with your questions, space for notes, and a seizure report since the last appointment.</li>
     <li>Tap <span class="btn">Add to Google Calendar</span> to put it in your own calendar (or <span class="btn">Other calendar</span> for Outlook or Apple, with a reminder the day before). Each person adds it to their own calendar.</li>
@@ -318,14 +321,17 @@ footer img{width:34px;height:34px;border-radius:9px}
   <ol class="steps">
     <li>Go to <b>Settings → People</b>.</li>
     <li>Under <b>Invite someone</b>, choose what they can do.</li>
-    <li>Tap <b>Create invite link</b>, then <b>Share</b> it by text, WhatsApp or email.</li>
+    <li>Tap the <span class="btn">Invite someone</span> button.</li>
+    <li>Choose how to send it: WhatsApp, email, text message, copy the message, or more options. The message is already written for you.</li>
   </ol>
-  <p>Each link works <b>once</b> and expires after <b>7 days</b>.</p>
+  <p>Each link works <b>once</b> and expires after <b>7 days</b>. To send the same one again, tap <b>Share the last invite again</b>. If you've closed the app since, make a new invite.</p>
   <h3>Join a team (the person invited)</h3>
   <ol class="steps">
-    <li>Open the link on your phone and install the app (<a href="#install">section 2</a>).</li>
-    <li>Sign in with Google or your email address.</li>
-    <li>You'll see the child's log straight away – there's nothing else to set up.</li>
+    <li>Open the link on your phone.</li>
+    <li>Read the privacy notice and tick to agree.</li>
+    <li>Tap <span class="btn">Continue with Google</span>, or use an email link.</li>
+    <li>Check who invited you and your role, then tap <span class="btn">Join team</span>. You'll see the child's log.</li>
+    <li>Install the app (<a href="#install">section 2</a>), so you can open it from your home screen. If it asks you to sign in again, use the same account.</li>
   </ol>
   <h3>Looking after more than one child?</h3>
   <p>Carers can belong to several children's teams. When you belong to more than one, a <b>child switcher</b> appears at the top, and <b>Log Seizure</b> asks which child first – so a seizure is never logged against the wrong child.</p>
@@ -392,7 +398,7 @@ footer img{width:34px;height:34px;border-radius:9px}
 
 <footer><div class="wrap">
   <img src="../icon-v2-192.png" alt="">
-  <div><b style="color:#fff">Seizure Tracker</b> · Getting started guide · November 2026<br>Seizure Tracker is not a medical device. Always follow the care plan and call 999 in an emergency.</div>
+  <div><b style="color:#fff">Seizure Tracker</b> · Getting started guide · December 2026<br>Seizure Tracker is not a medical device. Always follow the care plan and call 999 in an emergency.</div>
 </div></footer>
 </body>
 </html>

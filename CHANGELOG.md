@@ -7,6 +7,7 @@ Newest first. Written in plain language from the project's commit history. App v
 - App: steps already set up stay as reminders until a lead carer changes them. Settings shows a tip on any that look like a VNS or medication step.
 - App: using the **VNS swiped** or **Rescue med given** button also answers the matching prompt, so nothing is recorded twice. The prompt shows if it's already been recorded, and when.
 - App: Info for 999 now says "Not recorded as given" and "No swipes recorded".
+- Getting Started guide: corrected steps for inviting someone and joining a team, the alarm button's name, and who can change appointments. Added the 18-minute starting alarm time, cluster warnings, and what to do if you see the sign-in screen during a seizure. New timer, 999, appointment and doctor report pictures.
 
 ## 19 Dec 2026 – version 2026.12.19-61
 - App: the invite link box is now an **Invite someone** button. It opens a share dialog – WhatsApp, email, text message, copy message, or the phone's other share options – with a ready-written message for the person you're inviting. "Share the last invite again" reopens it.
