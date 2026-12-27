@@ -313,6 +313,10 @@ nav button.on{background:transparent!important;color:var(--accent)!important}
 .steprow input{padding:10px}
 .steprow .stKind{grid-column:1/-1;padding:10px;font-size:15px}
 .steprow .stTip{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.steprow .stTip.warn{color:var(--text);border-left:3px solid #f0a429;padding-left:8px}
+.steprow .stLab{grid-column:1/-1;margin:0;font-size:13px}
+#stepBox .btns #stDone{flex:1.7}
+#timer.night #stepBox #stDone{background:#4a0d0a!important}
 #stepBox .rec{display:block;font-size:13px;font-weight:600;color:#9cc0ff;margin-top:4px}
 .steprow button{padding:10px 0;background:transparent;border:1px solid var(--line2);color:var(--muted)}
 .subhead{font-size:13px;color:var(--muted);margin:2px 0 10px}
@@ -685,7 +689,7 @@ html[data-theme="light"] body:not(.emergency) .obcard{box-shadow:0 1px 2px rgba(
       <label for="setPlan">Care plan / emergency instructions (shown on the timer)</label>
       <textarea id="setPlan" placeholder="Copy in the steps from the seizure care plan, e.g. when to give rescue medication and when to call 999."></textarea>
       <div style="margin-top:20px;font-weight:700">Care plan steps (timed reminders)</div>
-      <div class="subhead">Each step gives a chime and a prompt on the timer at that time. Use the timings from the care plan. For a VNS or rescue medication step, choose what tapping Done records.</div>
+      <div class="subhead">Each step gives a chime and a prompt on the timer at that time. Use the timings from the care plan. For each one, choose whether it's a VNS swipe, rescue medication or only a reminder.</div>
       <div id="stepsList"></div>
       <button id="addStep" class="ghost" style="width:100%;border:1px dashed var(--line2);background:transparent"><span class="em">➕</span> Add a step</button>
       <div style="margin-top:20px;font-weight:700">VNS swipes</div>
@@ -741,7 +745,7 @@ html[data-theme="light"] body:not(.emergency) .obcard{box-shadow:0 1px 2px rgba(
       <h2>What's new</h2>
       <p style="color:var(--muted);font-size:13px;margin:0 0 10px">Version <b id="appVerTxt"></b></p>
       <details open class="rel"><summary>27 Dec 2026</summary>
-        <ul class="disc"><li>Care plan steps: a lead carer can now choose what tapping <b>Done</b> records – a VNS swipe, rescue medication, or just a reminder. Check your steps in Settings.</li>
+        <ul class="disc"><li>Care plan steps: a lead carer can now mark each one as a VNS swipe, rescue medication or only a reminder. The timer then shows a <b>VNS swiped</b> or <b>Rescue med given</b> button, and one tap records it. Check your steps in Settings.</li>
         <li>Info for 999: now says "Not recorded as given" until rescue medication is recorded.</li></ul></details>
       <details class="rel"><summary>19 Dec 2026</summary>
         <ul class="disc"><li><b>Invite someone</b> button: choose WhatsApp, email, text message, copy or more options, and the person you invite now gets a clearer "Join the team" screen.</li><li>New <b>What's new</b> list and a link to the <b>welcome video</b> in Settings.</li>
@@ -1159,15 +1163,17 @@ function renderChart(){
   g+=`<line x1="${pl}" x2="${W}" y1="${H-pb}" y2="${H-pb}" stroke="#323746"/>`;
   $("#chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Seizures per week"><defs><linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ea4ff"/><stop offset="1" stop-color="#3b74e0"/></linearGradient></defs>${g}</svg><div style="font-size:12px;color:var(--muted)">Weeks starting Monday</div>`;
 }
-const STEP_KINDS=[["","Done = just a reminder"],["vns","Done = records a VNS swipe"],["med","Done = records rescue med given"]];
-// only ever a tip: the app never guesses what a step records
+const STEP_KINDS=[["","Reminder only"],["vns","VNS swipe"],["med","Rescue medication"]];
+const STEP_BTN={vns:"VNS swiped",med:"Rescue med given"};   // same words as the main timer buttons
+// says what the timer button will do; the app never guesses what a step records
 function stepTip(row){
   const t=row.querySelector(".stTxt").value, k=row.querySelector(".stKind").value, tip=row.querySelector(".stTip");
   const what = k ? "" : /\b(vns|magnet|swipe)/i.test(t) ? "VNS swipe" : /\b(rescue|medic|meds?\b|midazolam|buccolam|buccal|diazepam)/i.test(t) ? "rescue medication" : "";
-  tip.textContent = what ? `Is this the ${what} step? If so, choose it above so Done records it.` : ""; tip.classList.toggle("hidden", !what);
+  tip.innerHTML = k ? `The timer will show a <b>${STEP_BTN[k]}</b> button. One tap records it.` : what ? `<b>Is this the ${what} step?</b> If so, choose it above. A reminder doesn't record anything as given or swiped.` : `The timer will show a <b>Done</b> button. Nothing is recorded as given or swiped.`;
+  tip.classList.toggle("warn", !!what);
 }
 function renderStepRows(list){
-  $("#stepsList").innerHTML = (list||[]).map((st,i)=>`<div class="steprow"><input type="number" min="0" max="120" step="0.5" inputmode="decimal" class="stMin" value="${st.min}" aria-label="Minutes"><input class="stTxt" value="${esc(st.text)}" placeholder="e.g. Give rescue medication"><button class="stDel" data-i="${i}" aria-label="Remove">✕</button><select class="stKind" aria-label="What tapping Done records">${STEP_KINDS.map(([k,l])=>`<option value="${k}" ${k===(st.kind||"")?"selected":""}>${l}</option>`).join("")}</select><div class="stTip hidden"></div></div>`).join("")
+  $("#stepsList").innerHTML = (list||[]).map((st,i)=>`<div class="steprow"><input type="number" min="0" max="120" step="0.5" inputmode="decimal" class="stMin" value="${st.min}" aria-label="Minutes"><input class="stTxt" value="${esc(st.text)}" placeholder="e.g. Give rescue medication"><button class="stDel" data-i="${i}" aria-label="Remove">✕</button><label class="stLab">What kind of step is this?</label><select class="stKind" aria-label="What kind of step is this?">${STEP_KINDS.map(([k,l])=>`<option value="${k}" ${k===(st.kind||"")?"selected":""}>${l}</option>`).join("")}</select><div class="stTip"></div></div>`).join("")
     || `<div class="subhead" style="margin:0 0 8px">No steps yet.</div>`;
   document.querySelectorAll(".stDel").forEach(b=>b.onclick=()=>{ const l=readStepRows(); l.splice(+b.dataset.i,1); renderStepRows(l); });
   document.querySelectorAll(".steprow").forEach(row=>{ row.querySelector(".stTxt").addEventListener("input",()=>stepTip(row)); row.querySelector(".stKind").addEventListener("change",()=>stepTip(row)); stepTip(row); });
@@ -1510,7 +1516,7 @@ function updateSteps(e){
     const key=[due.i,due.kind,due.text,records,swipes.length,med].join("|");
     if(box.dataset.cur!==key){ box.dataset.cur=key;
       const already = due.kind==="med" && med!=null ? `Rescue med already recorded at ${fmtDur(med)}` : due.kind==="vns" && swipes.length ? `Last swipe recorded at ${fmtDur(swipes[swipes.length-1])}` : "";
-      box.innerHTML=`<span class="when">Care plan · ${fmtDur(due.sec)}</span>${esc(due.text)}${already?`<span class="rec">${already}</span>`:""}<div class="btns"><button class="primary" id="stDone">${I("✓")} ${!records?"Done":due.kind==="med"?"Done – given":"Done – swiped"}</button><button id="stSkip">Not needed</button></div>`;
+      box.innerHTML=`<span class="when">Care plan · ${fmtDur(due.sec)}</span>${esc(due.text)}${already?`<span class="rec">${already}</span>`:""}<div class="btns"><button class="primary" id="stDone">${I("✓")} ${records?STEP_BTN[due.kind]:"Done"}</button><button id="stSkip">Not needed</button></div>`;
       $("#stDone").onclick=()=>ackStep(due,true); $("#stSkip").onclick=()=>ackStep(due,false); }
     box.classList.remove("hidden"); }
   else { box.classList.add("hidden"); box.dataset.cur=""; }
