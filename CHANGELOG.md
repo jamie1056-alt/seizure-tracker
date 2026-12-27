@@ -2,6 +2,12 @@
 
 Newest first. Written in plain language from the project's commit history. App versions are shown where recorded in the code (2026.11.29-58 onwards); earlier builds were not numbered in the history.
 
+## 27 Dec 2026 – version 2026.12.27-62
+- App: **care plan steps can now record what was done.** In Settings, a lead carer chooses what tapping **Done** records for each step: a VNS swipe, rescue medication, or just a reminder. Before this, Done only added a note, so Info for 999 and the saved record could still say medication wasn't given.
+- App: steps already set up stay as reminders until a lead carer changes them. Settings shows a tip on any that look like a VNS or medication step.
+- App: using the **VNS swiped** or **Rescue med given** button also answers the matching prompt, so nothing is recorded twice. The prompt shows if it's already been recorded, and when.
+- App: Info for 999 now says "Not recorded as given" and "No swipes recorded".
+
 ## 19 Dec 2026 – version 2026.12.19-61
 - App: the invite link box is now an **Invite someone** button. It opens a share dialog – WhatsApp, email, text message, copy message, or the phone's other share options – with a ready-written message for the person you're inviting. "Share the last invite again" reopens it.
 - App: the person who opens an invite sees a clearer sign-in line, then a **Join team** screen showing who invited them, their role, and what to do next.

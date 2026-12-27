@@ -309,8 +309,11 @@ nav button.on{background:transparent!important;color:var(--accent)!important}
 .hbar{display:grid;grid-template-columns:120px 1fr 28px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
 .hbar .b{height:10px;border-radius:6px;background:var(--accent)}
 .hbar .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
-.steprow{display:grid;grid-template-columns:78px 1fr 40px;gap:8px;margin-bottom:8px;align-items:center}
+.steprow{display:grid;grid-template-columns:78px 1fr 40px;gap:8px;margin-bottom:16px;align-items:center}
 .steprow input{padding:10px}
+.steprow .stKind{grid-column:1/-1;padding:10px;font-size:15px}
+.steprow .stTip{grid-column:1/-1;font-size:13px;color:var(--muted)}
+#stepBox .rec{display:block;font-size:13px;font-weight:600;color:#9cc0ff;margin-top:4px}
 .steprow button{padding:10px 0;background:transparent;border:1px solid var(--line2);color:var(--muted)}
 .subhead{font-size:13px;color:var(--muted);margin:2px 0 10px}
 .nag{border-color:#5b4420!important;background:#241c0e!important}
@@ -682,7 +685,7 @@ html[data-theme="light"] body:not(.emergency) .obcard{box-shadow:0 1px 2px rgba(
       <label for="setPlan">Care plan / emergency instructions (shown on the timer)</label>
       <textarea id="setPlan" placeholder="Copy in the steps from the seizure care plan, e.g. when to give rescue medication and when to call 999."></textarea>
       <div style="margin-top:20px;font-weight:700">Care plan steps (timed reminders)</div>
-      <div class="subhead">Each step gives a chime and a prompt on the timer at that time. Use the timings from the care plan.</div>
+      <div class="subhead">Each step gives a chime and a prompt on the timer at that time. Use the timings from the care plan. For a VNS or rescue medication step, choose what tapping Done records.</div>
       <div id="stepsList"></div>
       <button id="addStep" class="ghost" style="width:100%;border:1px dashed var(--line2);background:transparent"><span class="em">➕</span> Add a step</button>
       <div style="margin-top:20px;font-weight:700">VNS swipes</div>
@@ -737,7 +740,10 @@ html[data-theme="light"] body:not(.emergency) .obcard{box-shadow:0 1px 2px rgba(
     <div class="card" style="--acc:#7fd8ff" id="whatsNewCard">
       <h2>What's new</h2>
       <p style="color:var(--muted);font-size:13px;margin:0 0 10px">Version <b id="appVerTxt"></b></p>
-      <details open class="rel"><summary>19 Dec 2026</summary>
+      <details open class="rel"><summary>27 Dec 2026</summary>
+        <ul class="disc"><li>Care plan steps: a lead carer can now choose what tapping <b>Done</b> records – a VNS swipe, rescue medication, or just a reminder. Check your steps in Settings.</li>
+        <li>Info for 999: now says "Not recorded as given" until rescue medication is recorded.</li></ul></details>
+      <details class="rel"><summary>19 Dec 2026</summary>
         <ul class="disc"><li><b>Invite someone</b> button: choose WhatsApp, email, text message, copy or more options, and the person you invite now gets a clearer "Join the team" screen.</li><li>New <b>What's new</b> list and a link to the <b>welcome video</b> in Settings.</li>
         <li>Getting started guide: quick start, clearer steps for starting the timer, a "can't see the button?" checklist, and more troubleshooting help.</li></ul></details>
       <details class="rel"><summary>6 Dec 2026</summary>
@@ -1153,12 +1159,20 @@ function renderChart(){
   g+=`<line x1="${pl}" x2="${W}" y1="${H-pb}" y2="${H-pb}" stroke="#323746"/>`;
   $("#chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Seizures per week"><defs><linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ea4ff"/><stop offset="1" stop-color="#3b74e0"/></linearGradient></defs>${g}</svg><div style="font-size:12px;color:var(--muted)">Weeks starting Monday</div>`;
 }
+const STEP_KINDS=[["","Done = just a reminder"],["vns","Done = records a VNS swipe"],["med","Done = records rescue med given"]];
+// only ever a tip: the app never guesses what a step records
+function stepTip(row){
+  const t=row.querySelector(".stTxt").value, k=row.querySelector(".stKind").value, tip=row.querySelector(".stTip");
+  const what = k ? "" : /\b(vns|magnet|swipe)/i.test(t) ? "VNS swipe" : /\b(rescue|medic|meds?\b|midazolam|buccolam|buccal|diazepam)/i.test(t) ? "rescue medication" : "";
+  tip.textContent = what ? `Is this the ${what} step? If so, choose it above so Done records it.` : ""; tip.classList.toggle("hidden", !what);
+}
 function renderStepRows(list){
-  $("#stepsList").innerHTML = (list||[]).map((st,i)=>`<div class="steprow"><input type="number" min="0" max="120" step="0.5" inputmode="decimal" class="stMin" value="${st.min}" aria-label="Minutes"><input class="stTxt" value="${esc(st.text)}" placeholder="e.g. Give rescue medication"><button class="stDel" data-i="${i}" aria-label="Remove">✕</button></div>`).join("")
+  $("#stepsList").innerHTML = (list||[]).map((st,i)=>`<div class="steprow"><input type="number" min="0" max="120" step="0.5" inputmode="decimal" class="stMin" value="${st.min}" aria-label="Minutes"><input class="stTxt" value="${esc(st.text)}" placeholder="e.g. Give rescue medication"><button class="stDel" data-i="${i}" aria-label="Remove">✕</button><select class="stKind" aria-label="What tapping Done records">${STEP_KINDS.map(([k,l])=>`<option value="${k}" ${k===(st.kind||"")?"selected":""}>${l}</option>`).join("")}</select><div class="stTip hidden"></div></div>`).join("")
     || `<div class="subhead" style="margin:0 0 8px">No steps yet.</div>`;
   document.querySelectorAll(".stDel").forEach(b=>b.onclick=()=>{ const l=readStepRows(); l.splice(+b.dataset.i,1); renderStepRows(l); });
+  document.querySelectorAll(".steprow").forEach(row=>{ row.querySelector(".stTxt").addEventListener("input",()=>stepTip(row)); row.querySelector(".stKind").addEventListener("change",()=>stepTip(row)); stepTip(row); });
 }
-function readStepRows(){ return [...document.querySelectorAll(".steprow")].map(r=>({min:Math.max(0,parseFloat(r.querySelector(".stMin").value)||0), text:r.querySelector(".stTxt").value.trim()})); }
+function readStepRows(){ return [...document.querySelectorAll(".steprow")].map(r=>({min:Math.max(0,parseFloat(r.querySelector(".stMin").value)||0), text:r.querySelector(".stTxt").value.trim(), kind:r.querySelector(".stKind").value})); }
 function fillSettings(){ renderStepRows(settings.steps||[]); $("#setVnsGap").value=settings.vnsGapSec||60; $("#setVnsMax").value=settings.vnsMax||3; $("#setClN").value=settings.clusterN||0; $("#setClH").value=settings.clusterH||24; $("#setRecChk").value=settings.recCheckMin??5; $("#setContacts").value=settings.contacts||""; $("#setName").value=settings.name||""; $("#setAlert").value=settings.alertMin||18; $("#setPlan").value=settings.plan||""; $("#setAge").value=settings.age||""; $("#setAddr").value=settings.addr||""; $("#setMedInfo").value=settings.medInfo||""; $("#setDocEmail").value=settings.docEmail||""; document.querySelectorAll(".medf").forEach(t=>t.value=settings[t.dataset.k]||""); }
 
 // ---------- nav ----------
@@ -1401,8 +1415,8 @@ function opHTML(){
   if(settings.addr) L.push(`<span class="k">Address</span><span class="addr">${settings.addr.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean).map(x=>`<b>${esc(x)}</b>`).join("<br>")}</span>`);
   L.push(`<span class="k">Who</span><b>${esc(settings.name||"My child")}</b>${settings.age?`, age ${esc(settings.age)}`:""}`);
   L.push(`<span class="k">What's happening</span>Seizure started at <b>${fmtTime(active.start)}</b> – it has lasted <b>${fmtDur(e)}</b> so far.`);
-  L.push(`<span class="k">VNS magnet</span>${vns.length?`<b>Swiped ${vns.length} time${vns.length>1?"s":""}</b>`+vns.map((v,i)=>`<span class="li">${i+1}. at ${clock(v)} (${fmtDur(v)} in)</span>`).join(""):"Not used yet."}`);
-  L.push(`<span class="k">Rescue medication</span>${med!=null?`Given at <b>${clock(med)}</b> (${fmtDur(med)} into the seizure), ${fmtDur(e-med)} ago.`:"<b>Not given</b> yet."}`);
+  L.push(`<span class="k">VNS magnet</span>${vns.length?`<b>Swiped ${vns.length} time${vns.length>1?"s":""}</b>`+vns.map((v,i)=>`<span class="li">${i+1}. at ${clock(v)} (${fmtDur(v)} in)</span>`).join(""):"No swipes recorded."}`);
+  L.push(`<span class="k">Rescue medication</span>${med!=null?`Given at <b>${clock(med)}</b> (${fmtDur(med)} into the seizure), ${fmtDur(e-med)} ago.`:"<b>Not recorded as given.</b>"}`);
   if(seen.length) L.push(`<span class="k">What I've seen</span>${seen.map(x=>`<span class="li">• ${esc(x.label)} (${fmtDur(x.at)} in)</span>`).join("")}`);
   const med2=MED_FIELDS.filter(([k])=>settings[k]);
   if(med2.length) L.push(`<span class="k" style="margin-top:16px;border-top:1px solid var(--line);padding-top:10px">MEDICAL INFORMATION</span>`+med2.map(([k,lab])=>
@@ -1480,7 +1494,7 @@ function fitTimer(){
   for(const c of ["t1","t2","t3"]){ if(t.scrollHeight<=t.clientHeight+1) break; t.classList.add(c); }
 }
 addEventListener("resize",()=>fitTimer());
-function planSteps(){ return (settings.steps||[]).filter(x=>x.text).map((x,i)=>({i,sec:Math.round(x.min*60),text:x.text})).sort((a,b)=>a.sec-b.sec); }
+function planSteps(){ return (settings.steps||[]).filter(x=>x.text).map((x,i)=>({i,sec:Math.round(x.min*60),text:x.text,kind:x.kind||""})).sort((a,b)=>a.sec-b.sec); }
 function updateSteps(e){
   const steps=planSteps();
   // newly due steps
@@ -1490,15 +1504,33 @@ function updateSteps(e){
   const due=steps.find(st=>active.stepsShown.includes(st.i) && !active.stepsAck.includes(st.i));
   const box=$("#stepBox");
   $("#timer").classList.toggle("prompting", !!due);
-  if(due){ if(box.dataset.cur!==String(due.i)){ box.dataset.cur=String(due.i);
-      box.innerHTML=`<span class="when">Care plan · ${fmtDur(due.sec)}</span>${esc(due.text)}<div class="btns"><button class="primary" id="stDone">${I("✓")} Done</button><button id="stSkip">Not needed</button></div>`;
+  if(due){
+    const swipes=active.vnsAtSec||[], med=active.rescueAtSec;
+    const records = due.kind==="med" ? med==null : due.kind==="vns" ? swipes.length<vnsMax() : false;
+    const key=[due.i,due.kind,due.text,records,swipes.length,med].join("|");
+    if(box.dataset.cur!==key){ box.dataset.cur=key;
+      const already = due.kind==="med" && med!=null ? `Rescue med already recorded at ${fmtDur(med)}` : due.kind==="vns" && swipes.length ? `Last swipe recorded at ${fmtDur(swipes[swipes.length-1])}` : "";
+      box.innerHTML=`<span class="when">Care plan · ${fmtDur(due.sec)}</span>${esc(due.text)}${already?`<span class="rec">${already}</span>`:""}<div class="btns"><button class="primary" id="stDone">${I("✓")} ${!records?"Done":due.kind==="med"?"Done – given":"Done – swiped"}</button><button id="stSkip">Not needed</button></div>`;
       $("#stDone").onclick=()=>ackStep(due,true); $("#stSkip").onclick=()=>ackStep(due,false); }
     box.classList.remove("hidden"); }
   else { box.classList.add("hidden"); box.dataset.cur=""; }
   const next=steps.find(st=>st.sec>e), ns=$("#nextStep");
   if(next){ ns.innerHTML=`Next at ${fmtDur(next.sec)}: <b>${esc(next.text)}</b> (in ${fmtDur(next.sec-e)})`; ns.classList.remove("hidden"); } else ns.classList.add("hidden");
 }
-function ackStep(st,done){ active.stepsAck.push(st.i); active.events.push({at:Math.round(elapsed()),label:(done?"Done: ":"Not needed: ")+st.text}); persistActive(); syncActive(); renderEvents(); updateSteps(elapsed()); }
+let lastAck=0;
+function ackStep(st,done){
+  if(!active || active.stepsAck.includes(st.i) || Date.now()-lastAck<700) return;   // a double tap must not answer the next prompt too
+  lastAck=Date.now(); active.stepsAck.push(st.i);
+  active.events.push({at:Math.round(elapsed()),label:(done?"Done: ":"Not needed: ")+st.text});
+  if(done && st.kind==="med" && active.rescueAtSec==null) giveMed();
+  else if(done && st.kind==="vns" && vnsCount()<vnsMax()) swipeVns();
+  persistActive(); syncActive(); renderEvents(); updateSteps(elapsed());
+}
+// VNS or rescue med recorded with its own button: answer the matching prompt, so it can't be recorded twice
+function ackKind(kind){
+  const st=planSteps().find(x=>x.kind===kind && (active.stepsShown||[]).includes(x.i) && !(active.stepsAck||[]).includes(x.i));
+  if(st){ active.stepsAck.push(st.i); persistActive(); syncActive(); updateSteps(elapsed()); }
+}
 function updateClock(){
   if(!active) return;
   const e=elapsed(), am=(settings.alertMin||18)*60;
@@ -1538,7 +1570,8 @@ function swipeVns(){
   active.vnsAtSec.push(Math.round(elapsed())); stopVnsBeep();
   const n=active.vnsAtSec.length; addEvent(`VNS magnet swiped (${n} of ${vnsMax()})`); updateVns(elapsed());
 }
-$("#vnsBtn").onclick=swipeVns;
+const swipeBtn=()=>{ if(!active) return; const n=vnsCount(); swipeVns(); if(vnsCount()>n) ackKind("vns"); };
+$("#vnsBtn").onclick=swipeBtn;
 function updateVns(e){
   const box=$("#vnsBox"), btn=$("#vnsBtn"), n=vnsCount(), max=vnsMax(), gap=settings.vnsGapSec||60;
   btn.disabled = n>=max || !!active.vnsStopped;
@@ -1552,16 +1585,17 @@ function updateVns(e){
   $("#timer").classList.toggle("vnsdue", left<=0);
   if(left<=0){
     if(!box.classList.contains("due")){ box.className="due"; box.innerHTML=`<span class="vt">VNS · swipe ${n+1} of ${max}</span><button id="vnsNow">${I("⚡")} Swiped</button><span class="vc">Swipe now</span><span class="vs">Overdue by <b id="vnsOver">0:00</b> · <a href="#" id="vnsStop" style="color:var(--muted)">No more swipes</a></span>`;
-      $("#vnsNow").onclick=swipeVns; $("#vnsStop").onclick=ev=>{ ev.preventDefault(); active.vnsStopped=true; persistActive(); addEvent("VNS: no more swipes"); updateVns(elapsed()); }; }
+      $("#vnsNow").onclick=swipeBtn; $("#vnsStop").onclick=ev=>{ ev.preventDefault(); active.vnsStopped=true; persistActive(); addEvent("VNS: no more swipes"); updateVns(elapsed()); }; }
     const o=$("#vnsOver"); if(o) o.textContent=fmtDur(-left);
     if(!vnsBeepT){ vnsBeep(); vnsBeepT=setInterval(vnsBeep,3000); }
   } else {
     stopVnsBeep();
-    if(box.className!=="" || !$("#vnsCd")){ box.className=""; box.innerHTML=`<span class="vt">VNS · next swipe (${n+1} of ${max})</span><button id="vnsNow">${I("⚡")} Swiped</button><span class="vc" id="vnsCd"></span><div class="bar"><i id="vnsBar"></i></div>`; $("#vnsNow").onclick=swipeVns; }
+    if(box.className!=="" || !$("#vnsCd")){ box.className=""; box.innerHTML=`<span class="vt">VNS · next swipe (${n+1} of ${max})</span><button id="vnsNow">${I("⚡")} Swiped</button><span class="vc" id="vnsCd"></span><div class="bar"><i id="vnsBar"></i></div>`; $("#vnsNow").onclick=swipeBtn; }
     $("#vnsCd").textContent=fmtDur(left); $("#vnsBar").style.width=pct+"%";
   }
 }
-$("#medBtn").onclick=()=>{ if(active.rescueAtSec==null) active.rescueAtSec=Math.round(elapsed()); addEvent("Rescue medication given"); };
+function giveMed(){ if(active.rescueAtSec==null) active.rescueAtSec=Math.round(elapsed()); addEvent("Rescue medication given"); }
+$("#medBtn").onclick=()=>{ if(!active) return; giveMed(); ackKind("med"); };
 $("#markBtn").onclick=()=>{
   const marked=l=>(active.events||[]).some(ev=>ev.label===l);
   showSheet(`<h3>Mark what you see</h3><div class="sub" style="color:var(--muted)">Tap everything that applies – each is timed when you tap it. Tap again to undo.</div>
@@ -2870,7 +2904,7 @@ function openAppt(a, note){
 $("#apptAdd").onclick = () => openAppt(null);
 
 // ---------- feedback ----------
-const APP_VERSION="2026.12.19-61";
+const APP_VERSION="2026.12.27-62";
 try{ const v=document.getElementById("appVerTxt"); if(v) v.textContent=APP_VERSION; }catch{}
 const FEEDBACK_TO="jamie1056@gmail.com";
 function feedbackHref(){
